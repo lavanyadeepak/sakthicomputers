@@ -1,313 +1,101 @@
-// ==================== MOBILE MENU TOGGLE ====================
-const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-const navMenu = document.getElementById('navMenu');
-const navLinks = document.querySelectorAll('.nav-link');
-
-// Toggle mobile menu
-mobileMenuToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    
-    // Animate hamburger to X
-    const spans = mobileMenuToggle.querySelectorAll('span');
-    if (navMenu.classList.contains('active')) {
-        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-        spans[1].style.opacity = '0';
-        spans[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
-    } else {
-        spans[0].style.transform = 'none';
-        spans[1].style.opacity = '1';
-        spans[2].style.transform = 'none';
-    }
-});
-
-// Close mobile menu when clicking on a link
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        const spans = mobileMenuToggle.querySelectorAll('span');
-        spans[0].style.transform = 'none';
-        spans[1].style.opacity = '1';
-        spans[2].style.transform = 'none';
-    });
-});
-
-// ==================== SMOOTH SCROLLING ====================
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            const offset = 80; // Account for fixed navbar
-            const targetPosition = target.offsetTop - offset;
-            window.scrollTo({
-                top: targetPosition,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-// ==================== NAVBAR SCROLL EFFECT ====================
+// ===== NAVBAR SCROLL =====
 const navbar = document.getElementById('navbar');
-let lastScroll = 0;
-
 window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    // Add scrolled class for styling
-    if (currentScroll > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backTop').classList.toggle('vis', window.scrollY > 300);
+});
+
+// ===== BURGER MENU =====
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+burger.addEventListener('click', () => {
+  burger.classList.toggle('open');
+  navLinks.classList.toggle('open');
+});
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    burger.classList.remove('open');
+    navLinks.classList.remove('open');
+  });
+});
+
+// ===== BACK TO TOP =====
+document.getElementById('backTop').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      window.scrollTo({ top: target.offsetTop - 70, behavior: 'smooth' });
     }
-    
-    lastScroll = currentScroll;
+  });
 });
 
-// ==================== BACK TO TOP BUTTON ====================
-const backToTopButton = document.getElementById('backToTop');
-
-window.addEventListener('scroll', () => {
-    if (window.pageYOffset > 300) {
-        backToTopButton.classList.add('visible');
-    } else {
-        backToTopButton.classList.remove('visible');
+// ===== SCROLL REVEAL =====
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('shown'), i * 80);
+      revealObserver.unobserve(e.target);
     }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.scard, .ccard, .astat, .gitem, .trust-badges span').forEach(el => {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
 });
 
-backToTopButton.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-});
-
-// ==================== CONTACT FORM HANDLING ====================
-const contactForm = document.getElementById('contactForm');
-
-contactForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    // Get form data
-    const formData = {
-        name: document.getElementById('name').value,
-        phone: document.getElementById('phone').value,
-        email: document.getElementById('email').value,
-        service: document.getElementById('service').value,
-        message: document.getElementById('message').value
-    };
-    
-    // Create WhatsApp message
-    const whatsappMessage = `
-*New Service Request from Website*
-
-*Name:* ${formData.name}
-*Phone:* ${formData.phone}
-*Email:* ${formData.email || 'Not provided'}
-*Service Type:* ${formData.service}
-*Message:* ${formData.message}
-    `.trim();
-    
-    // Encode the message for URL
-    const encodedMessage = encodeURIComponent(whatsappMessage);
-    
-    // Create WhatsApp URL
-    const whatsappURL = `https://wa.me/919043322123?text=${encodedMessage}`;
-    
-    // Open WhatsApp in new tab
-    window.open(whatsappURL, '_blank');
-    
-    // Show success message
-    alert('Thank you! Redirecting to WhatsApp to send your request...');
-    
-    // Reset form
-    contactForm.reset();
-});
-
-// ==================== INTERSECTION OBSERVER FOR ANIMATIONS ====================
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in-up');
-            observer.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-// Observe elements for animation
-const animateElements = document.querySelectorAll(
-    '.service-card, .specialized-card, .info-card, .stat-item, .areas-column'
-);
-
-animateElements.forEach(element => {
-    observer.observe(element);
-});
-
-// ==================== ACTIVE NAV LINK ====================
-const sections = document.querySelectorAll('section[id]');
-
-function setActiveNavLink() {
-    const scrollPosition = window.pageYOffset + 100;
-    
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute('id');
-        
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${sectionId}`) {
-                    link.classList.add('active');
-                }
-            });
-        }
-    });
-}
-
-window.addEventListener('scroll', setActiveNavLink);
-
-// ==================== PHONE NUMBER VALIDATION ====================
+// ===== PHONE INPUT =====
 const phoneInput = document.getElementById('phone');
-
-phoneInput.addEventListener('input', function(e) {
-    // Remove non-numeric characters
-    let value = e.target.value.replace(/\D/g, '');
-    
-    // Limit to 10 digits
-    if (value.length > 10) {
-        value = value.slice(0, 10);
-    }
-    
-    e.target.value = value;
-});
-
-// ==================== PREVENT FORM SPAM ====================
-let formSubmitted = false;
-
-contactForm.addEventListener('submit', function(e) {
-    if (formSubmitted) {
-        e.preventDefault();
-        alert('Please wait before submitting again.');
-        return false;
-    }
-    
-    formSubmitted = true;
-    
-    // Reset after 30 seconds
-    setTimeout(() => {
-        formSubmitted = false;
-    }, 30000);
-});
-
-// ==================== SERVICE SELECTOR CHANGE ====================
-const serviceSelect = document.getElementById('service');
-
-serviceSelect.addEventListener('change', function() {
-    if (this.value === 'other') {
-        const messageTextarea = document.getElementById('message');
-        if (!messageTextarea.value) {
-            messageTextarea.placeholder = 'Please describe your specific requirement in detail...';
-        }
-    }
-});
-
-// ==================== LAZY LOAD IMAGES ====================
-if ('loading' in HTMLImageElement.prototype) {
-    const images = document.querySelectorAll('img[loading="lazy"]');
-    images.forEach(img => {
-        img.src = img.dataset.src;
-    });
-} else {
-    // Fallback for browsers that don't support lazy loading
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js';
-    document.body.appendChild(script);
+if (phoneInput) {
+  phoneInput.addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+  });
 }
 
-// ==================== ENHANCE CALL BUTTONS ====================
-const callButtons = document.querySelectorAll('a[href^="tel:"]');
+// ===== CONTACT FORM → WHATSAPP =====
+const contactForm = document.getElementById('contactForm');
+let lastSubmit = 0;
 
-callButtons.forEach(button => {
-    button.addEventListener('click', function(e) {
-        // Track call button clicks (you can integrate with analytics here)
-        console.log('Call button clicked');
-    });
-});
-
-// ==================== ENHANCE WHATSAPP BUTTONS ====================
-const whatsappButtons = document.querySelectorAll('a[href^="https://wa.me"]');
-
-whatsappButtons.forEach(button => {
-    button.addEventListener('click', function(e) {
-        // Track WhatsApp button clicks (you can integrate with analytics here)
-        console.log('WhatsApp button clicked');
-    });
-});
-
-// ==================== HANDLE EXTERNAL LINKS ====================
-const externalLinks = document.querySelectorAll('a[href^="http"]');
-
-externalLinks.forEach(link => {
-    if (!link.href.includes(window.location.hostname)) {
-        link.setAttribute('target', '_blank');
-        link.setAttribute('rel', 'noopener noreferrer');
+if (contactForm) {
+  contactForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastSubmit < 30000) {
+      alert('Please wait a moment before submitting again.');
+      return;
     }
-});
+    lastSubmit = now;
 
-// ==================== PERFORMANCE OPTIMIZATION ====================
-// Debounce function for scroll events
-function debounce(func, wait = 10, immediate = true) {
-    let timeout;
-    return function() {
-        const context = this, args = arguments;
-        const later = function() {
-            timeout = null;
-            if (!immediate) func.apply(context, args);
-        };
-        const callNow = immediate && !timeout;
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-        if (callNow) func.apply(context, args);
-    };
+    const name    = document.getElementById('name').value.trim();
+    const phone   = document.getElementById('phone').value.trim();
+    const service = document.getElementById('service').value;
+    const message = document.getElementById('message').value.trim();
+
+    const text = `*New Enquiry – Sakthi Computers*\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Service:* ${service}\n*Message:* ${message || 'Not provided'}`;
+    const url = `https://wa.me/918695514333?text=${encodeURIComponent(text)}`;
+
+    window.open(url, '_blank');
+    contactForm.reset();
+  });
 }
 
-// Apply debounce to scroll handlers
-window.addEventListener('scroll', debounce(() => {
-    setActiveNavLink();
-}, 10));
+// ===== FOOTER YEAR =====
+const yrEl = document.getElementById('yr');
+if (yrEl) yrEl.textContent = new Date().getFullYear();
 
-// ==================== PAGE LOAD ANALYTICS ====================
-window.addEventListener('load', () => {
-    console.log('iFix website loaded successfully');
-    console.log('Ready to serve customers!');
+// ===== HANDLE BROKEN GALLERY IMAGES =====
+document.querySelectorAll('.gitem img').forEach(img => {
+  img.addEventListener('error', function() {
+    this.parentElement.classList.add('img-placeholder');
+    this.remove();
+  });
 });
 
-// ==================== HANDLE 404 IMAGES ====================
-document.addEventListener('DOMContentLoaded', function() {
-    const images = document.querySelectorAll('img');
-    
-    images.forEach(img => {
-        img.addEventListener('error', function() {
-            // Already handled by onerror in HTML, but this is a fallback
-            console.log('Image failed to load:', this.src);
-        });
-    });
-});
-
-// ==================== ADD CURRENT YEAR TO COPYRIGHT ====================
-const currentYear = new Date().getFullYear();
-const copyrightElements = document.querySelectorAll('.footer-bottom p');
-if (copyrightElements.length > 0) {
-    copyrightElements[0].innerHTML = `&copy; ${currentYear} iFix. All Rights Reserved.`;
-}
-
-// ==================== CONSOLE MESSAGE ====================
-console.log('%c🔧 iFix - Laptop Service Center', 'color: #2563eb; font-size: 20px; font-weight: bold;');
-console.log('%c📞 Call us: +91 90433 22123', 'color: #10b981; font-size: 14px;');
-console.log('%c💻 Professional laptop repair and sales in Tambaram, Chennai', 'color: #6b7280; font-size: 12px;');
+console.log('%c⚙ Sakthi Computers', 'color:#1a56db;font-size:18px;font-weight:bold;');
+console.log('%c📞 086955 14333 | Sembakkam, Chennai', 'color:#f59e0b;font-size:13px;');
