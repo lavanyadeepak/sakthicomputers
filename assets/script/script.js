@@ -97,5 +97,26 @@ document.querySelectorAll('.gitem img').forEach(img => {
   });
 });
 
+// ===== DYNAMIC SCROLLING GALLERY =====
+const scrollTrack = document.getElementById('scrollTrack');
+if (scrollTrack) {
+  const totalImages = 27;
+  const fragment = document.createDocumentFragment();
+  
+  // Load images 1 to 27
+  for (let i = 1; i <= totalImages; i++) {
+    if (i === 13 || i === 18 || i === 26) continue; 
+    const img = document.createElement('img');
+    img.src = `assets/image/${i}.png`; 
+    img.alt = `Sakthi Computers Store Image ${i}`;
+    img.loading = "lazy";
+    img.onerror = function() { this.remove(); }; // Hide if a specific number is missing
+    fragment.appendChild(img);
+  }
+  scrollTrack.appendChild(fragment);
+  // Duplicate for seamless infinite loop
+  scrollTrack.innerHTML += scrollTrack.innerHTML;
+}
+
 console.log('%c⚙ Sakthi Computers', 'color:#1a56db;font-size:18px;font-weight:bold;');
 console.log('%c📞 086955 14333 | Sembakkam, Chennai', 'color:#f59e0b;font-size:13px;');

@@ -363,6 +363,31 @@ section { padding: 5rem 0; }
   padding: 1.5rem 0.9rem 0.65rem;
 }
 
+/* ===== SCROLLING GALLERY STRIP ===== */
+.scrolling-gallery {
+  width: 100%;
+  overflow: hidden;
+  background: var(--off);
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.scroll-track {
+  display: flex;
+  width: max-content;
+  gap: 15px;
+  animation: scroll-left 60s linear infinite;
+}
+.scroll-track:hover { animation-play-state: paused; }
+.scroll-track img {
+  height: 160px;
+  width: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  object-fit: cover;
+}
+@keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
 /* ===== CONTACT ===== */
 .contact { background: var(--white); }
 
